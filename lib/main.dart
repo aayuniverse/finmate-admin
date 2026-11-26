@@ -1,8 +1,11 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-import 'theme.dart';
+import 'features/login/login_page.dart';
 import 'firebase_options.dart';
+import 'services/admin_auth_service.dart';
+import 'theme.dart';
+import 'widgets/form_widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,17 +22,39 @@ class FinMateAdminApp extends StatelessWidget {
       title: 'FinMate Admin',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      home: const _CekKoneksiPage(),
+      home: const _GerbangAdmin(),
     );
   }
 }
 
-class _CekKoneksiPage extends StatelessWidget {
-  const _CekKoneksiPage();
+/// Menentukan halaman: admin -> beranda, selain itu -> login.
+class _GerbangAdmin extends StatelessWidget {
+  const _GerbangAdmin();
 
   @override
   Widget build(BuildContext context) {
-    final projectId = Firebase.app().options.projectId;
+    return StreamBuilder<bool>(
+      stream: AdminAuthService().isAdminStream,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator(color: warnaUtama)),
+          );
+        }
+        if (snapshot.data == true) return const _BerandaSementara();
+        return const LoginPage();
+      },
+    );
+  }
+}
+
+/// Halaman sementara, nanti diganti dengan dashboard sebenarnya.
+class _BerandaSementara extends StatelessWidget {
+  const _BerandaSementara();
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = AdminAuthService();
     return Scaffold(
       body: Center(
         child: Container(
@@ -44,13 +69,13 @@ class _CekKoneksiPage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'FinMate Admin',
-                style: teks(size: 24, weight: FontWeight.w700),
+                'Login admin berhasil',
+                style: teks(size: 20, weight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
-              Text('Terhubung ke Firebase', style: teks(size: 12)),
-              const SizedBox(height: 4),
-              Text(projectId, style: teks(size: 14, weight: FontWeight.w600)),
+              Text(auth.currentUser?.email ?? '-', style: teks(size: 12)),
+              const SizedBox(height: 24),
+              TombolUtama(teks: 'Logout', onPressed: auth.logout),
             ],
           ),
         ),
