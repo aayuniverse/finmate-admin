@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Kunci rahasia & dependensi skrip admin (JANGAN di-commit)
+tools/set_admin_claim/serviceAccountKey.json
+tools/set_admin_claim/node_modules/
+*serviceAccount*.json
