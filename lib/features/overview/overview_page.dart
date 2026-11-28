@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants.dart';
+import '../../models/app_user.dart';
 import '../../services/user_stats_service.dart';
 import '../../widgets/stat_card.dart';
 
@@ -12,7 +14,7 @@ class OverviewPage extends StatefulWidget {
 
 class _OverviewPageState extends State<OverviewPage> {
   final _stats = UserStatsService();
-  late final Future<int> _total = _stats.totalUsers();
+  late final Future<List<AppUser>> _data = _stats.semuaPengguna();
 
   @override
   Widget build(BuildContext context) {
@@ -26,52 +28,64 @@ class _OverviewPageState extends State<OverviewPage> {
             : w;
 
         return SingleChildScrollView(
-          child: Wrap(
-            spacing: 16,
-            runSpacing: 16,
-            children: [
-              SizedBox(
-                width: lebarKartu,
-                child: FutureBuilder<int>(
-                  future: _total,
-                  builder: (context, snap) {
-                    String nilai = '...';
-                    String? ket;
-                    if (snap.hasError) {
-                      nilai = '-';
-                      ket = 'Gagal memuat: ${snap.error}';
-                    } else if (snap.hasData) {
-                      nilai = '${snap.data}';
-                      ket = 'Akun terdaftar di aplikasi';
-                    }
-                    return StatCard(
+          child: FutureBuilder<List<AppUser>>(
+            future: _data,
+            builder: (context, snap) {
+              String total = '...';
+              String? ketTotal;
+              String tidakAktif = '...';
+              String? ketTidakAktif =
+                  'Tidak aktif $batasTidakAktifDefault hari atau lebih';
+
+              if (snap.hasError) {
+                total = '-';
+                tidakAktif = '-';
+                ketTotal = 'Gagal memuat: ${snap.error}';
+                ketTidakAktif = null;
+              } else if (snap.hasData) {
+                final semua = snap.data!;
+                final jumlahTidakAktif = semua
+                    .where((u) => u.tidakAktif(batasTidakAktifDefault))
+                    .length;
+                total = '${semua.length}';
+                ketTotal = 'Akun terdaftar di aplikasi';
+                tidakAktif = '$jumlahTidakAktif';
+              }
+
+              return Wrap(
+                spacing: 16,
+                runSpacing: 16,
+                children: [
+                  SizedBox(
+                    width: lebarKartu,
+                    child: StatCard(
                       label: 'Total Pengguna',
-                      nilai: nilai,
+                      nilai: total,
                       ikon: Icons.people_outline,
-                      keterangan: ket,
-                    );
-                  },
-                ),
-              ),
-              SizedBox(
-                width: lebarKartu,
-                child: const StatCard(
-                  label: 'Pengguna Online',
-                  nilai: '-',
-                  ikon: Icons.sensors,
-                  keterangan: 'Menunggu fitur presence di aplikasi mobile',
-                ),
-              ),
-              SizedBox(
-                width: lebarKartu,
-                child: const StatCard(
-                  label: 'Pengguna Tidak Aktif',
-                  nilai: '-',
-                  ikon: Icons.person_off_outlined,
-                  keterangan: 'Menunggu data aktivitas terakhir',
-                ),
-              ),
-            ],
+                      keterangan: ketTotal,
+                    ),
+                  ),
+                  SizedBox(
+                    width: lebarKartu,
+                    child: const StatCard(
+                      label: 'Pengguna Online',
+                      nilai: '-',
+                      ikon: Icons.sensors,
+                      keterangan: 'Menunggu fitur presence di aplikasi mobile',
+                    ),
+                  ),
+                  SizedBox(
+                    width: lebarKartu,
+                    child: StatCard(
+                      label: 'Pengguna Tidak Aktif',
+                      nilai: tidakAktif,
+                      ikon: Icons.person_off_outlined,
+                      keterangan: ketTidakAktif,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         );
       },

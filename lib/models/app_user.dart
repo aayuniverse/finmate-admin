@@ -21,6 +21,19 @@ class AppUser {
 
   bool get pernahTercatat => lastActiveAt != null;
 
+  /// Berapa hari sejak aktivitas terakhir (null bila tanggal tidak diketahui).
+  int? hariTidakAktif([DateTime? sekarang]) {
+    final a = aktivitasTerakhir;
+    if (a == null) return null;
+    return (sekarang ?? DateTime.now()).difference(a).inDays;
+  }
+
+  /// true bila sudah tidak aktif [batasHari] hari atau lebih.
+  bool tidakAktif(int batasHari, [DateTime? sekarang]) {
+    final hari = hariTidakAktif(sekarang);
+    return hari == null || hari >= batasHari;
+  }
+
   factory AppUser.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data() ?? {};
     return AppUser(

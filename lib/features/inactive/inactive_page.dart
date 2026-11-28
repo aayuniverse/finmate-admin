@@ -50,9 +50,9 @@ class _InactivePageState extends State<InactivePage> {
     final sekarang = DateTime.now();
     final hasil = <_Baris>[];
     for (final u in semua) {
-      final a = u.aktivitasTerakhir;
-      final hari = a == null ? null : sekarang.difference(a).inDays;
-      if (hari == null || hari >= _batas) hasil.add(_Baris(u, hari));
+      if (u.tidakAktif(_batas, sekarang)) {
+        hasil.add(_Baris(u, u.hariTidakAktif(sekarang)));
+      }
     }
     // Yang paling lama tidak aktif di atas.
     hasil.sort((x, y) => (y.hari ?? 1 << 30).compareTo(x.hari ?? 1 << 30));
