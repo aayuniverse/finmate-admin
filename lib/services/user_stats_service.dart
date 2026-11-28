@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../models/app_user.dart';
+
 class UserStatsService {
   final _users = FirebaseFirestore.instance.collection('users');
 
@@ -22,5 +24,11 @@ class UserStatsService {
       if (nilai is Timestamp) hasil.add(nilai.toDate());
     }
     return hasil;
+  }
+
+  /// Semua pengguna (untuk daftar tidak aktif).
+  Future<List<AppUser>> semuaPengguna() async {
+    final snap = await _users.get();
+    return snap.docs.map(AppUser.fromDoc).toList();
   }
 }

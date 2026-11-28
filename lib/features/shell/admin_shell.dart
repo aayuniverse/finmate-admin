@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../services/admin_auth_service.dart';
 import '../../theme.dart';
 import '../growth/growth_page.dart';
+import '../inactive/inactive_page.dart';
 import '../overview/overview_page.dart';
 
 class _MenuItem {
@@ -33,6 +34,8 @@ class _AdminShellState extends State<AdminShell> {
     switch (_index) {
       case 0:
         return const OverviewPage();
+      case 2:
+        return const InactivePage();
       case 3:
         return const GrowthPage();
       default:
