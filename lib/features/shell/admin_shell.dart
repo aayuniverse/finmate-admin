@@ -4,6 +4,7 @@ import '../../services/admin_auth_service.dart';
 import '../../theme.dart';
 import '../growth/growth_page.dart';
 import '../inactive/inactive_page.dart';
+import '../online/online_page.dart';
 import '../overview/overview_page.dart';
 
 class _MenuItem {
@@ -34,22 +35,14 @@ class _AdminShellState extends State<AdminShell> {
     switch (_index) {
       case 0:
         return const OverviewPage();
+      case 1:
+        return const OnlinePage();
       case 2:
         return const InactivePage();
       case 3:
         return const GrowthPage();
       default:
-        return Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: warnaBorder.withValues(alpha: 0.25)),
-          ),
-          child: Center(
-            child: Text('Konten halaman ini menyusul', style: teks(size: 12)),
-          ),
-        );
+        return const SizedBox.shrink();
     }
   }
 

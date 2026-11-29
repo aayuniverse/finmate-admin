@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants.dart';
 import '../../models/app_user.dart';
+import '../../services/presence_stats_service.dart';
 import '../../services/user_stats_service.dart';
 import '../../widgets/stat_card.dart';
 
@@ -14,7 +15,9 @@ class OverviewPage extends StatefulWidget {
 
 class _OverviewPageState extends State<OverviewPage> {
   final _stats = UserStatsService();
+  final _presence = PresenceStatsService();
   late final Future<List<AppUser>> _data = _stats.semuaPengguna();
+  late final Stream<List<StatusOnline>> _status = _presence.watchStatus();
 
   @override
   Widget build(BuildContext context) {
@@ -67,11 +70,24 @@ class _OverviewPageState extends State<OverviewPage> {
                   ),
                   SizedBox(
                     width: lebarKartu,
-                    child: const StatCard(
-                      label: 'Pengguna Online',
-                      nilai: '-',
-                      ikon: Icons.sensors,
-                      keterangan: 'Menunggu fitur presence di aplikasi mobile',
+                    child: StreamBuilder<List<StatusOnline>>(
+                      stream: _status,
+                      builder: (context, st) {
+                        String online = '...';
+                        String? ketOnline = 'Diperbarui real-time';
+                        if (st.hasError) {
+                          online = '-';
+                          ketOnline = 'Gagal memuat: ${st.error}';
+                        } else if (st.hasData) {
+                          online = '${st.data!.where((s) => s.online).length}';
+                        }
+                        return StatCard(
+                          label: 'Pengguna Online',
+                          nilai: online,
+                          ikon: Icons.sensors,
+                          keterangan: ketOnline,
+                        );
+                      },
                     ),
                   ),
                   SizedBox(
